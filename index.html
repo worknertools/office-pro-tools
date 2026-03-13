@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Type play</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIXEL_POSTER // STUDIO PRO STYLE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F3F4F6;
+            --sidebar-bg: #F3F4F6;
+            --border-color: #D1D5DB;
+            --accent-color: #111827;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg-color); color: var(--text-main); font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; height: 100vh; }
+
+        input[type="range"] { -webkit-appearance: none; appearance: none; background: #D1D5DB; height: 1px; width: 100%; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: #111; cursor: pointer; border-radius: 0; }
+
+        .color-circle-wrapper { position: relative; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border-color); overflow: hidden; flex-shrink: 0; background: #fff; }
+        input[type="color"] { position: absolute; width: 200%; height: 200%; top: -50%; left: -50%; cursor: pointer; border: none; padding: 0; background: none; }
+
+        .hex-input { font-family: 'Monaco', 'Consolas', monospace; font-size: 11px; background: transparent; border: none; width: 65px; padding: 2px 0; color: #111; outline: none; letter-spacing: 0.05em; }
+
+        .mode-dropdown {
+            -webkit-appearance: none; appearance: none; width: 100%; background: transparent; border: 1px solid var(--border-color);
+            padding: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; outline: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 2l4 4 4-4z' fill='%23666'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 15px center;
+        }
+
+        .canvas-container { 
+            background: white; display: flex; align-items: center; justify-content: center; 
+            height: 85vh; width: auto; max-width: 90%; aspect-ratio: 3 / 4; 
+            position: relative; overflow: hidden; cursor: default;
+            /* 确保去掉阴影 */
+            box-shadow: none !important;
+        }
+        canvas { 
+            width: 100%; height: 100%; object-fit: contain; 
+            transform-origin: center center; 
+            image-rendering: -moz-crisp-edges; image-rendering: pixelated;
+        }
+
+        .side-panel { background: var(--sidebar-bg); border-right: 1px solid var(--border-color); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .side-panel::-webkit-scrollbar { display: none; }
+
+        .btn-action { border: 1px solid #D1D5DB; font-size: 11px; letter-spacing: 0.1em; transition: all 0.2s ease; text-transform: uppercase; }
+        .btn-action:hover { background: #111; color: white; border-color: #111; }
+        .btn-active { background: #111 !important; color: white !important; border-color: #111 !important; }
+
+        .label-text { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.2em; font-weight: 600; }
+
+        .dir-btn { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; padding: 8px 0; border: 1px solid var(--border-color); text-align: center; transition: all 0.2s; cursor: pointer; }
+        .dir-btn.active { background: #111; color: white; border-color: #111; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+<aside class="side-panel w-80 h-full flex flex-col px-8 pt-4 pb-6 shrink-0">
+    <div class="flex flex-col space-y-6">
+        <section class="space-y-3">
+            <div class="flex justify-between items-baseline">
+                <h2 class="label-text" id="t-source">Source</h2>
+                <div class="flex gap-2 text-[10px] font-bold tracking-widest">
+                    <button onclick="setLang('en')" id="btn-en" class="hover:text-black transition-colors">EN</button>
+                    <span class="text-neutral-300">|</span>
+                    <button onclick="setLang('cn')" id="btn-cn" class="text-neutral-400 hover:text-black transition-colors">CN</button>
+                </div>
+            </div>
+            <div class="relative group border border-dashed border-neutral-400 p-6 text-center hover:border-neutral-800 transition-colors cursor-pointer">
+                <input type="file" id="fileIn" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <p class="text-[10px] text-neutral-500 uppercase tracking-tighter" id="t-upload">Click to Upload</p>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="label-text" id="t-colors">Color System</h2>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-4 mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="color-circle-wrapper"><input type="color" id="col1" value="#0064FF"></div>
+                    <input type="text" id="hex1" class="hex-input" value="#0064FF" spellcheck="false">
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="color-circle-wrapper"><input type="color" id="col2" value="#00C864"></div>
+                    <input type="text" id="hex2" class="hex-input" value="#00C864" spellcheck="false">
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="color-circle-wrapper"><input type="color" id="col3" value="#FF6400"></div>
+                    <input type="text" id="hex3" class="hex-input" value="#FF6400" spellcheck="false">
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="color-circle-wrapper"><input type="color" id="col4" value="#FFFFFF"></div>
+                    <input type="text" id="hex4" class="hex-input" value="#FFFFFF" spellcheck="false">
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-5">
+            <h2 class="label-text" id="t-params">Parameters</h2>
+            <div class="space-y-2">
+                <div class="flex justify-between text-[10px]">
+                    <span id="t-res">DENSITY</span>
+                    <span id="v_res" class="font-mono">75</span>
+                </div>
+                <input type="range" id="resY" min="30" max="180" value="75">
+            </div>
+            <div class="space-y-2">
+                <div class="flex justify-between text-[10px]">
+                    <span id="t-contrast">CONTRAST</span>
+                    <span id="v_contrast" class="font-mono">1.2</span>
+                </div>
+                <input type="range" id="contrast" min="0.5" max="4.0" step="0.1" value="1.2">
+            </div>
+            <div class="space-y-1">
+                <p class="text-[8px] text-neutral-400 uppercase tracking-widest mb-1" id="t-direction">Direction</p>
+                <div class="grid grid-cols-2 gap-0">
+                    <button onclick="setDirection('vertical')" id="dir-v" class="dir-btn active">VERTICAL</button>
+                    <button onclick="setDirection('horizontal')" id="dir-h" class="dir-btn">HORIZONTAL</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="label-text" id="t-mode">Style Mode</h2>
+            <div class="relative space-y-3">
+                <select id="modeSelect" onchange="setPalette(this.value)" class="mode-dropdown">
+                    <option value="natural">IN THE OFFICE</option>
+                    <option value="ascii">ASCII Matrix</option>
+                    <option value="duo">Duo Rhythm</option>
+                    <option value="capsule">Capsule Art</option>
+                    <option value="square">Square Art</option>
+                </select>
+                <div id="asciiCharsGroup" class="space-y-1" style="display: none;">
+                    <p class="text-[8px] text-neutral-400 uppercase tracking-widest" id="t-ascii-label">Characters</p>
+                    <input type="text" id="asciiInput" class="hex-input w-full border-b border-neutral-300" value="■●0{}+-:. " spellcheck="false" oninput="render()">
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="flex justify-between items-baseline mb-3">
+                <h2 class="label-text" id="t-export">Export</h2>
+                <!-- Reset 功能按钮 -->
+                <button onclick="resetTool()" class="text-[10px] font-bold tracking-widest text-neutral-400 hover:text-black transition-colors uppercase">Reset</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="exportJPG()" class="btn-action py-2 btn-active font-bold">JPG</button>
+                <button onclick="exportPNG()" class="btn-action py-2 btn-active font-bold">PNG</button>
+                <button onclick="exportSVG()" class="btn-action py-2 btn-active font-bold">SVG</button>
+            </div>
+        </section>
+    </div>
+    <footer class="mt-auto pt-6">
+        <p class="text-[9px] text-neutral-500 tracking-[0.3em]">© 2026 Design by Type play</p>
+    </footer>
+</aside>
+
+<main class="flex-grow flex items-center justify-center p-6 md:p-12 bg-[#E5E7EB]">
+    <div class="canvas-container" id="canvasContainer">
+        <canvas id="mainCanvas"></canvas>
+    </div>
+</main>
+
+<script>
+    const i18n = {
+        en: { source: "Source", upload: "Click to Upload", colors: "Color System", params: "Parameters", contrast: "CONTRAST", res: "DENSITY", direction: "Direction", mode: "Style Mode", export: "Export", asciiLabel: "Characters" },
+        cn: { source: "资源文件", upload: "点击上传图片", colors: "色彩系统", params: "核心参数", contrast: "对比度", res: "像素密度", direction: "排列方向", mode: "风格模式", export: "导出文件", asciiLabel: "矩阵字符" }
+    };
+
+    let currentLang = 'en';
+    let currentDirection = 'vertical';
+    let currentScale = 1;
+    const canvas = document.getElementById('mainCanvas');
+    const container = document.getElementById('canvasContainer');
+    const ctx = canvas.getContext('2d');
+    const fileIn = document.getElementById('fileIn');
+    let img = null;
+    let currentPalette = 'natural'; 
+
+    container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        currentScale *= delta;
+        currentScale = Math.min(Math.max(0.1, currentScale), 15);
+        canvas.style.transform = `scale(${currentScale})`;
+    }, { passive: false });
+
+    function setLang(lang) {
+        currentLang = lang;
+        const data = i18n[lang];
+        Object.keys(data).forEach(key => {
+            const el = document.getElementById('t-' + key);
+            if (el) el.innerText = data[key];
+        });
+        document.getElementById('btn-en').className = lang === 'en' ? 'text-neutral-800' : 'text-neutral-400';
+        document.getElementById('btn-cn').className = lang === 'cn' ? 'text-neutral-800' : 'text-neutral-400';
+    }
+
+    function setDirection(dir) {
+        currentDirection = dir;
+        document.getElementById('dir-v').classList.toggle('active', dir === 'vertical');
+        document.getElementById('dir-h').classList.toggle('active', dir === 'horizontal');
+        render();
+    }
+
+    // Reset 核心逻辑
+    function resetTool() {
+        img = null;
+        fileIn.value = "";
+        document.getElementById('resY').value = 75;
+        document.getElementById('v_res').innerText = 75;
+        document.getElementById('contrast').value = 1.2;
+        document.getElementById('v_contrast').innerText = 1.2;
+        const defaults = ["#0064FF", "#00C864", "#FF6400", "#FFFFFF"];
+        for(let i=1; i<=4; i++) {
+            document.getElementById('col'+i).value = defaults[i-1];
+            document.getElementById('hex'+i).value = defaults[i-1];
+        }
+        document.getElementById('asciiInput').value = "■●0{}+-:. ";
+        setPalette('natural');
+        setDirection('vertical');
+        currentScale = 1;
+        canvas.style.transform = `scale(1)`;
+        render(); // 重新渲染会因为 img 为空而绘制纯白背景
+    }
+
+    for (let i = 1; i <= 4; i++) {
+        const picker = document.getElementById(`col${i}`);
+        const text = document.getElementById(`hex${i}`);
+        picker.oninput = (e) => { text.value = e.target.value.toUpperCase(); render(); };
+        text.oninput = (e) => {
+            let val = e.target.value;
+            if (!val.startsWith('#')) val = '#' + val;
+            if (/^#[0-9A-F]{6}$/i.test(val)) { picker.value = val; render(); }
+        };
+    }
+
+    ['resY', 'contrast'].forEach(id => {
+        document.getElementById(id).oninput = (e) => {
+            if(document.getElementById('v_' + id)) document.getElementById('v_' + id).innerText = e.target.value;
+            render();
+        };
+    });
+
+    function setPalette(p) {
+        currentPalette = p;
+        document.getElementById('modeSelect').value = p;
+        document.getElementById('asciiCharsGroup').style.display = p === 'ascii' ? 'block' : 'none';
+        render();
+    }
+
+    fileIn.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            img = new Image();
+            img.onload = () => {
+                currentScale = 1;
+                canvas.style.transform = `scale(1)`;
+                render();
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    function drawContent(targetCtx, width, height, isTransparent = false) {
+        targetCtx.imageSmoothingEnabled = false;
+        // 初始状态或重置后，没有图片则绘制白色背景
+        if (!img) { 
+            targetCtx.fillStyle = "#FFFFFF"; 
+            targetCtx.fillRect(0, 0, width, height); 
+            return; 
+        }
+        
+        const resX = parseInt(document.getElementById('resY').value); 
+        const contrast = parseFloat(document.getElementById('contrast').value);
+        const resY = Math.round(resX * (4/3));
+        const c = [document.getElementById('col1').value, document.getElementById('col2').value, document.getElementById('col3').value, document.getElementById('col4').value];
+        const rawChars = document.getElementById('asciiInput').value || " ";
+        const hasSquare = rawChars.includes('■');
+        const chars = rawChars.split("");
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = resX; tempCanvas.height = resY;
+        const tCtx = tempCanvas.getContext('2d');
+        
+        const targetAspect = 3/4;
+        const imgAspect = img.width / img.height;
+        let dw, dh;
+        if (imgAspect > targetAspect) { dw = resX; dh = resX / imgAspect; }
+        else { dh = resY; dw = dh * imgAspect; }
+        tCtx.drawImage(img, 0, 0, img.width, img.height, Math.floor((resX - dw) / 2), Math.floor((resY - dh) / 2), Math.floor(dw), Math.floor(dh));
+        const pd = tCtx.getImageData(0, 0, resX, resY).data;
+
+        if(!isTransparent) { targetCtx.fillStyle = c[3]; targetCtx.fillRect(0, 0, width, height); }
+        else { targetCtx.clearRect(0, 0, width, height); }
+
+        const cellW = width / resX, cellH = height / resY;
+        const overlap = 0.5;
+
+        for (let y = 0; y < resY; y++) {
+            for (let x = 0; x < resX; x++) {
+                const i = (y * resX + x) * 4;
+                if (pd[i+3] < 10) continue;
+                let br = (pd[i] + pd[i+1] + pd[i+2]) / 3;
+                br = Math.max(0, Math.min(255, (br - 128) * contrast + 128));
+                const posX = x * cellW; const posY = y * cellH;
+
+                if (currentPalette === 'ascii') {
+                    let bandColor, txtCol;
+                    if (br < 64) { bandColor = c[0]; txtCol = hasSquare ? c[1] : c[0]; }
+                    else if (br < 128) { bandColor = c[1]; txtCol = hasSquare ? c[2] : c[1]; }
+                    else if (br < 192) { bandColor = c[2]; txtCol = hasSquare ? c[0] : c[2]; }
+                    else { bandColor = c[3]; txtCol = hasSquare ? c[1] : c[3]; }
+
+                    if (hasSquare && (!isTransparent || bandColor.toUpperCase() !== c[3].toUpperCase())) {
+                        targetCtx.fillStyle = bandColor; targetCtx.fillRect(posX, posY, cellW + overlap, cellH + overlap);
+                    }
+                    if (!isTransparent || txtCol.toUpperCase() !== c[3].toUpperCase()) {
+                        const charIdx = Math.floor((br / 255) * (chars.length - 1));
+                        targetCtx.fillStyle = txtCol;
+                        targetCtx.font = `bold ${Math.round(cellW * 0.8)}px Monaco, Consolas, monospace`;
+                        targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
+                        targetCtx.fillText(chars[charIdx], posX + cellW/2, posY + cellH/2);
+                    }
+                } else if (currentPalette === 'natural') {
+                    const fill = br < 64 ? c[0] : (br < 128 ? c[1] : (br < 192 ? c[2] : c[3]));
+                    if (isTransparent && fill.toUpperCase() === c[3].toUpperCase()) continue;
+                    targetCtx.fillStyle = fill;
+                    if (currentDirection === 'vertical') targetCtx.fillRect(posX, posY, cellW + overlap, cellH * (br / 255));
+                    else targetCtx.fillRect(posX, posY, cellW * (br / 255), cellH + overlap);
+                } else if (currentPalette === 'duo') {
+                    targetCtx.fillStyle = c[0];
+                    let d = 1 - (br/255);
+                    if (currentDirection === 'vertical') targetCtx.fillRect(posX, posY + (cellH - cellH*d)/2, cellW + overlap, cellH*d);
+                    else targetCtx.fillRect(posX + (cellW - cellW*d)/2, posY, cellW*d, cellH + overlap);
+                } else if (currentPalette === 'capsule') {
+                    if (br > 230) continue;
+                    targetCtx.fillStyle = c[0]; targetCtx.beginPath();
+                    targetCtx.arc(posX + cellW/2, posY + cellH/2, (Math.min(cellW, cellH) * 0.8)/2, 0, Math.PI*2);
+                    targetCtx.fill();
+                } else if (currentPalette === 'square') {
+                    if (br > 245) continue;
+                    targetCtx.fillStyle = c[0];
+                    const s = Math.min(cellW, cellH) * 0.9 * (1 - br/255);
+                    targetCtx.fillRect(posX + (cellW - s)/2, posY + (cellH - s)/2, s, s);
+                }
+            }
+        }
+    }
+
+    function render() { 
+        canvas.width = 900; canvas.height = 1200; 
+        requestAnimationFrame(() => drawContent(ctx, 900, 1200));
+    }
+
+    function exportImage(format, isTransparent) {
+        if (!img) return;
+        const ec = document.createElement('canvas'); ec.width = 2400; ec.height = 3200;
+        drawContent(ec.getContext('2d'), 2400, 3200, isTransparent);
+        const link = document.createElement('a'); link.download = `PIXEL_PLAY_${Date.now()}.${format}`;
+        link.href = ec.toDataURL(`image/${format === 'jpg' ? 'jpeg' : 'png'}`); link.click();
+    }
+    function exportJPG() { exportImage('jpg', false); }
+    function exportPNG() { exportImage('png', true); }
+
+    // 优化 SVG：使用路径合并技术确保 AI 秒开
+    function exportSVG() {
+        if (!img) return;
+        const resX = parseInt(document.getElementById('resY').value), resY = Math.round(resX * (4/3));
+        const contrast = parseFloat(document.getElementById('contrast').value);
+        const c = [document.getElementById('col1').value, document.getElementById('col2').value, document.getElementById('col3').value, document.getElementById('col4').value];
+        const rawChars = document.getElementById('asciiInput').value || " ";
+        const hasSquare = rawChars.includes('■');
+        const chars = rawChars.split("");
+        const w = 2400, h = 3200, cellW = w/resX, cellH = h/resY;
+
+        const tCtx = document.createElement('canvas').getContext('2d'); 
+        tCtx.canvas.width = resX; tCtx.canvas.height = resY;
+        const targetAspect = 3/4; const imgAspect = img.width / img.height;
+        let dw, dh;
+        if (imgAspect > targetAspect) { dw = resX; dh = resX / imgAspect; }
+        else { dh = resY; dw = dh * imgAspect; }
+        tCtx.drawImage(img, 0, 0, img.width, img.height, Math.floor((resX - dw) / 2), Math.floor((resY - dh) / 2), Math.floor(dw), Math.floor(dh));
+        const pd = tCtx.getImageData(0, 0, resX, resY).data;
+
+        let paths = { [c[0]]: "", [c[1]]: "", [c[2]]: "", [c[3]]: "" };
+        let texts = [];
+        const bgColor = c[3].toUpperCase();
+
+        for (let y = 0; y < resY; y++) {
+            for (let x = 0; x < resX; x++) {
+                const i = (y * resX + x) * 4;
+                if (pd[i+3] < 10) continue;
+                let br = Math.max(0, Math.min(255, ((pd[i]+pd[i+1]+pd[i+2])/3 - 128) * contrast + 128));
+                const vx = (x * cellW).toFixed(1), vy = (y * cellH).toFixed(1);
+
+                if (currentPalette === 'ascii') {
+                    let bandColor, txtCol;
+                    if (br < 64) { bandColor = c[0]; txtCol = hasSquare ? c[1] : c[0]; }
+                    else if (br < 128) { bandColor = c[1]; txtCol = hasSquare ? c[2] : c[1]; }
+                    else if (br < 192) { bandColor = c[2]; txtCol = hasSquare ? c[0] : c[2]; }
+                    else { bandColor = c[3]; txtCol = hasSquare ? c[1] : c[3]; }
+                    if (hasSquare && bandColor.toUpperCase() !== bgColor) {
+                        paths[bandColor] += `M${vx} ${vy}h${cellW.toFixed(1)}v${cellH.toFixed(1)}h-${cellW.toFixed(1)}z`;
+                    }
+                    if (txtCol.toUpperCase() !== bgColor) {
+                        const charIdx = Math.floor((br/255)*(chars.length-1));
+                        const tx = (x*cellW+cellW/2).toFixed(1), ty = (y*cellH+cellH/2).toFixed(1);
+                        texts.push(`<text x="${tx}" y="${ty}">${chars[charIdx]}</text>`);
+                    }
+                } else if (currentPalette === 'natural') {
+                    let fill = br < 64 ? c[0] : (br < 128 ? c[1] : (br < 192 ? c[2] : c[3]));
+                    if (fill.toUpperCase() !== bgColor) {
+                        let rw = (currentDirection === 'vertical' ? cellW : cellW * (br/255)).toFixed(1);
+                        let rh = (currentDirection === 'vertical' ? cellH * (br/255) : cellH).toFixed(1);
+                        paths[fill] += `M${vx} ${vy}h${rw}v${rh}h-${rw}z`;
+                    }
+                } else if (currentPalette === 'duo' && c[0].toUpperCase() !== bgColor) {
+                    let d = 1 - (br/255); if (d < 0.01) continue;
+                    let rx = (currentDirection === 'vertical' ? x*cellW : x*cellW + (cellW - cellW*d)/2).toFixed(1);
+                    let ry = (currentDirection === 'vertical' ? y*cellH + (cellH - cellH*d)/2 : y*cellH).toFixed(1);
+                    let rw = (currentDirection === 'vertical' ? cellW : cellW*d).toFixed(1);
+                    let rh = (currentDirection === 'vertical' ? cellH*d : cellH).toFixed(1);
+                    paths[c[0]] += `M${rx} ${ry}h${rw}v${rh}h-${rw}z`;
+                } else if (currentPalette === 'square' && br <= 245 && c[0].toUpperCase() !== bgColor) {
+                    const s = (Math.min(cellW, cellH) * 0.9 * (1 - br/255));
+                    const sx = (x*cellW+(cellW-s)/2).toFixed(1), sy = (y*cellH+(cellH-s)/2).toFixed(1);
+                    paths[c[0]] += `M${sx} ${sy}h${s.toFixed(1)}v${s.toFixed(1)}h-${s.toFixed(1)}z`;
+                } else if (currentPalette === 'capsule' && br <= 230 && c[0].toUpperCase() !== bgColor) {
+                    const r = ((Math.min(cellW, cellH) * 0.8)/2).toFixed(1);
+                    const cx = (x*cellW + cellW/2).toFixed(1), cy = (y*cellH + cellH/2).toFixed(1);
+                    paths[c[0]] += `M${cx-r},${cy}a${r},${r} 0 1,0 ${r*2},0a${r},${r} 0 1,0 -${r*2},0`;
+                }
+            }
+        }
+
+        let svgBody = `<rect width="${w}" height="${h}" fill="${c[3]}"/>`;
+        Object.keys(paths).forEach(color => {
+            if(paths[color] && color.toUpperCase() !== bgColor) {
+                svgBody += `<path d="${paths[color]}" fill="${color}"/>`;
+            }
+        });
+        if(texts.length > 0) {
+            svgBody += `<g fill="${c[0]}" font-family="Monaco,Courier,monospace" font-size="${(cellW*0.8).toFixed(1)}" font-weight="bold" text-anchor="middle" dominant-baseline="central">${texts.join('')}</g>`;
+        }
+
+        const svgContent = `<?xml version="1.0" encoding="utf-8"?><svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${svgBody}</svg>`;
+        const blob = new Blob([svgContent], {type: 'image/svg+xml'});
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
+        link.download = `PIXEL_AI_READY_${Date.now()}.svg`; link.click();
+    }
+
+    setLang('en'); setPalette('natural'); render();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
